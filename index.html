@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Clock Ultimate</title>
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  color:white;
+  background:#111;
+}
+h1 {
+  text-align:center;
+  margin:20px;
+}
+.grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill,minmax(180px,1fr));
+  gap:10px;
+  padding:10px;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  border-radius:10px;
+  padding:10px;
+  text-align:center;
+  transition:0.3s;
+}
+.card:hover {
+  transform: scale(1.05);
+  background: rgba(255,255,255,0.1);
+}
+img {
+  width:100%;
+  height:100px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.time {
+  font-size:18px;
+  margin-top:5px;
+}
+.weather {
+  font-size:14px;
+  opacity:0.8;
+}
+</style>
+</head>
+<body>
+<h1>🌍 WORLD CLOCK + WEATHER</h1>
+<div class="grid" id="grid"></div>
+<script>
+const apiKey = "b35032eac05dafc4f7ac241e08f1fe66";
+// 🌍 ΛΙΣΤΑ ΧΩΡΩΝ
+const countries = [
+  {name:"Greece", tz:"Europe/Athens"},
+  {name:"Germany", tz:"Europe/Berlin"},
+  {name:"France", tz:"Europe/Paris"},
+  {name:"Italy", tz:"Europe/Rome"},
+  {name:"Spain", tz:"Europe/Madrid"},
+  {name:"Portugal", tz:"Europe/Lisbon"},
+  {name:"UK", tz:"Europe/London"},
+  {name:"USA", tz:"America/New_York"},
+  {name:"Canada", tz:"America/Toronto"},
+  {name:"Brazil", tz:"America/Sao_Paulo"},
+  {name:"Argentina", tz:"America/Argentina/Buenos_Aires"},
+  {name:"Mexico", tz:"America/Mexico_City"},
+  {name:"India", tz:"Asia/Kolkata"},
+  {name:"China", tz:"Asia/Shanghai"},
+  {name:"Japan", tz:"Asia/Tokyo"},
+  {name:"South Korea", tz:"Asia/Seoul"},
+  {name:"Australia", tz:"Australia/Sydney"},
+  {name:"New Zealand", tz:"Pacific/Auckland"},
+  {name:"South Africa", tz:"Africa/Johannesburg"},
+  {name:"Egypt", tz:"Africa/Cairo"},
+  {name:"Turkey", tz:"Europe/Istanbul"},
+  {name:"Saudi Arabia", tz:"Asia/Riyadh"},
+  {name:"UAE", tz:"Asia/Dubai"},
+  {name:"Thailand", tz:"Asia/Bangkok"},
+  {name:"Indonesia", tz:"Asia/Jakarta"},
+  {name:"Philippines", tz:"Asia/Manila"},
+  {name:"Vietnam", tz:"Asia/Ho_Chi_Minh"},
+  {name:"Norway", tz:"Europe/Oslo"},
+  {name:"Sweden", tz:"Europe/Stockholm"},
+  {name:"Finland", tz:"Europe/Helsinki"},
+  {name:"Poland", tz:"Europe/Warsaw"},
+  {name:"Netherlands", tz:"Europe/Amsterdam"},
+  {name:"Belgium", tz:"Europe/Brussels"},
+  {name:"Austria", tz:"Europe/Vienna"},
+  {name:"Switzerland", tz:"Europe/Zurich"}
+];
+const grid = document.getElementById("grid");
+countries.forEach((c, index) => {
+  const div = document.createElement("div");
+  div.className = "card";
+  // Σωστή τοπική διαδρομή: img-1.jpg, img-2.jpg κλπ.
+  div.innerHTML = `
+    <img src="img-${index + 1}.jpg">
+    <h3>${c.name}</h3>
+    <div class="time" id="time-${c.name}">--:--</div>
+    <div class="weather" id="weather-${c.name}">...</div>
+  `;
+  grid.appendChild(div);
+  // Ανανέωση ώρας
+  setInterval(() => {
+    const now = new Date();
+    const timeEl = document.getElementById(`time-${c.name}`);
+    if (timeEl) {
+      timeEl.innerText = now.toLocaleTimeString("el-GR", {timeZone: c.tz});
+    }
+  }, 1000);
+  // Κλήση καιρού με ασφάλεια για τυχόν σφάλματα key
+  fetch(`https://api.openweathermap.org/data/2.5/weather?q=${c.name}&units=metric&appid=${apiKey}`)
+  .then(r => r.json())
+  .then(d => {
+    const weatherEl = document.getElementById(`weather-${c.name}`);
+    if (weatherEl) {
+      if (d.main && d.main.temp !== undefined) {
+        weatherEl.innerText = `${Math.round(d.main.temp)}°C`;
+      } else {
+        weatherEl.innerText = "🔑 Check Key";
+      }
+    }
+  })
+  .catch(() => {
+    const weatherEl = document.getElementById(`weather-${c.name}`);
+    if (weatherEl) weatherEl.innerText = "Error";
+  });
+});
+</script>
+</body>
+</html>
